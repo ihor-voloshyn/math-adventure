@@ -2,7 +2,7 @@
 
 **Project:** Math Adventure  
 **Document:** Product Vision  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** APPROVED  
 **Date:** 2026-09-21  
 **Product Owner:** Human Product Owner
@@ -197,3 +197,20 @@ MVP не должен перегружаться второстепенными 
 5. Математический прогресс должен быть устойчивым и проверяемым.
 6. Игровые награды не должны искажать педагогический выбор.
 7. Архитектура должна позволять расширять программу и игровые системы без нарушения доменных границ.
+
+
+---
+
+## 16. Language and localization strategy
+
+The initial release supports exactly three user-selectable languages:
+
+1. English (`en`) — primary product language, source language for all original UI and learning content, and first implementation priority.
+2. Polski (`pl`) — second implementation priority.
+3. Українська (`uk`) — third implementation priority.
+
+The language selector displays only these three languages in this order. The selector uses neutral text labels, not flags. The display order and implementation priority are both alphabetical: English, Polski, Українська.
+
+Additional languages are outside the initial release scope. The localization architecture must allow them to be added without changes to mathematical rules, skill identifiers, task evaluation, or saved learning progress. When additional languages are introduced, the selector must sort available languages alphabetically by their localized display names using the active application locale.
+
+English is the source language for original product copy, curriculum descriptions, task wording, hints, and other authored learning content. Translations must preserve the mathematical meaning and pedagogical intent of the source.
