@@ -2,7 +2,7 @@
 
 **Project:** Math Adventure  
 **Document:** Product Requirements  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Official  
 **Date:** 2026-09-06  
 **Depends on:** `PRODUCT_VISION.md v1.0`  
@@ -2156,3 +2156,74 @@ MVP считается завершённым только если ребёно
 ## Reconciliation override
 
 Canonical responsibility boundaries and reconciliation decisions are defined in `docs/reconciliation/RECONCILIATION_REPORT_01-09.md` and `DECISION_REGISTER.md`.
+
+
+---
+
+# 46. Language and localization requirements
+
+## PR-037 — Initial language set
+
+**Priority:** MUST
+
+The initial release must expose exactly three selectable application languages:
+
+| Order / implementation priority | Language | Locale |
+|---:|---|---|
+| 1 | English | `en` |
+| 2 | Polski | `pl` |
+| 3 | Українська | `uk` |
+
+English is the primary language and source language for original product and learning content. Polish is the second implementation priority. Ukrainian is the third implementation priority.
+
+The selector order and implementation priority are both alphabetical. The language selector must use neutral text labels and must not use country flags.
+
+## PR-038 — Extensible language catalog
+
+**Priority:** MUST
+
+The localization system must support adding languages beyond the initial three without changing mathematical domain logic, skill IDs, task generation rules, answer evaluation, or persisted learning progress. Additional languages are not part of the initial release scope.
+
+## PR-039 — Language selector sorting
+
+**Priority:** MUST
+
+The initial selector order is English, Polski, Українська. When more languages are added, the available language list must be sorted alphabetically by the language display names localized for the active application locale. Sorting must be locale-aware and deterministic.
+
+## PR-040 — English source content
+
+**Priority:** MUST
+
+New original UI copy, curriculum descriptions, task wording, hints, feedback, and other authored learning content must be created in English first. Polish and Ukrainian translations must preserve mathematical meaning, age appropriateness, and pedagogical intent.
+
+## PR-041 — Localization independent from math logic
+
+**Priority:** MUST
+
+Mathematical identifiers, expressions, generated values, validation, answer evaluation, mastery evidence, and adaptive decisions must not depend on translated strings. Stable IDs and structured mathematical data must be used for logic; localized text is presentation only.
+
+## PR-042 — Language selection persistence and fallback
+
+**Priority:** MUST
+
+The selected language must persist across application restarts and must not affect or reset the child's profile, mathematical progress, settings unrelated to language, or game progress. If a translation key is missing, the application must fall back to the English resource. It must never show an empty string, an untranslated internal key, or a null value to the player.
+
+## AC-015 — Language selection and fallback
+
+**Given:** the initial release contains English, Polish, and Ukrainian resources.
+
+**When:** the player opens the language selector.
+
+**Then:**
+- the selector shows exactly English, Polski, Українська, in that order;
+- language names are displayed as neutral text, without flags;
+- changing the language updates localized presentation without changing mathematical or game progress;
+- the selected language remains active after an application restart;
+- a missing Polish or Ukrainian translation falls back to the English text;
+- adding another locale later does not require changes to Math Engine or skill identifiers.
+
+## BR-041 — Language and localization
+
+| ID | Rule |
+|---|---|
+| BR-041 | English is the source language; initial supported locales and implementation priority are English, Polish, Ukrainian; localization is presentation-only and must not alter mathematical logic or progress. |
