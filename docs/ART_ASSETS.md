@@ -1,7 +1,7 @@
 # Math Adventure 2.5D Art Assets
 
 ## Art direction
-The Android prototype uses a consistent, friendly illustrated fantasy style with warm earth tones, clear silhouettes, simplified shapes and a fixed camera. Scenes are 2.5D compositions: full-screen illustrated backgrounds plus independent character sprites. No 3D meshes, perspective camera movement, camera rotation or runtime procedural scene geometry.
+The current VectorDrawable set is a **temporary technical placeholder** and has been rejected as production-quality art after hands-on review. Do not treat its primitive geometric shapes as the visual target. The production target is defined in [ART_DIRECTION_PRODUCTION.md](ART_DIRECTION_PRODUCTION.md): premium hand-painted storybook fantasy, layered 2.5D environments, expressive independent character sprites and a coherent art bible. Keep the fixed camera and independent background/sprite architecture. No 3D meshes, perspective camera movement, camera rotation or runtime procedural scene geometry.
 
 ## Current drawable set
 All artwork is stored in `app/src/main/res/drawable-nodpi/` as Android VectorDrawable XML:
