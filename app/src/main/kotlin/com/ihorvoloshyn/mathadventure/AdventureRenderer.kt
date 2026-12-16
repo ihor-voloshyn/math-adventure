@@ -51,7 +51,7 @@ class AdventureRenderer(context: Context) : View(context) {
         drawCover(c, houseArt, RectF(0f, 0f, w, h))
         p.color = 0x28000000
         c.drawRect(0f, h * .58f, w, h, p)
-        sign(c, "ДОМ", w * .50f, h * .82f, 19f)
+        sign(c, localizedSign(R.string.location_home), w * .50f, h * .82f, 19f)
     }
 
     private fun village(c: Canvas, w: Float, h: Float) {
@@ -63,7 +63,7 @@ class AdventureRenderer(context: Context) : View(context) {
         tree(c, w * .93f, h * .54f, .90f)
         fence(c, .04f, .70f, .25f, .81f)
         fence(c, .75f, .70f, .96f, .81f)
-        sign(c, "ДЕРЕВНЯ", w * .50f, h * .84f, 18f)
+        sign(c, localizedSign(R.string.location_village), w * .50f, h * .84f, 18f)
     }
 
     private fun forest(c: Canvas, w: Float, h: Float) {
@@ -83,7 +83,7 @@ class AdventureRenderer(context: Context) : View(context) {
         bush(c, w * .87f, h * .75f)
         mushroom(c, w * .25f, h * .78f)
         mushroom(c, w * .73f, h * .80f)
-        sign(c, "ДРЕМУЧИЙ ЛЕС", w * .50f, h * .66f, 17f)
+        sign(c, localizedSign(R.string.location_forest), w * .50f, h * .66f, 17f)
     }
 
     private fun combat(c: Canvas, w: Float, h: Float) {
@@ -105,9 +105,12 @@ class AdventureRenderer(context: Context) : View(context) {
 
         if (victory) {
             sparkle(c, w * .50f, h * .34f)
-            sign(c, "ПОБЕДА", w * .50f, h * .39f, 18f)
+            sign(c, localizedSign(R.string.victory_title), w * .50f, h * .39f, 18f)
         }
     }
+
+    private fun localizedSign(resourceId: Int): String =
+        resources.getString(resourceId).uppercase(resources.configuration.locales[0])
 
     private fun sky(c: Canvas, w: Float, h: Float, top: Int, bottom: Int) {
         p.shader = android.graphics.LinearGradient(
