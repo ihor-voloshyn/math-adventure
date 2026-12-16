@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "languages": [
+    "en",
+    "pl",
+    "uk"
+  ],
+  "ui": {
+    "app_name": {
+      "en": "Math Adventure",
+      "pl": "Math Adventure",
+      "uk": "Math Adventure"
+    },
+    "language_picker_title": {
+      "en": "Choose language",
+      "pl": "Wybierz język",
+      "uk": "Виберіть мову"
+    },
+    "language_button": {
+      "en": "Language: %1$s",
+      "pl": "Język: %1$s",
+      "uk": "Мова: %1$s"
+    },
+    "location_home": {
+      "en": "Home",
+      "pl": "Dom",
+      "uk": "Дім"
+    },
+    "location_village": {
+      "en": "Village",
+      "pl": "Wioska",
+      "uk": "Село"
+    },
+    "location_forest": {
+      "en": "Deep Forest",
+      "pl": "Głęboki las",
+      "uk": "Темний ліс"
+    },
+    "clearing_title": {
+      "en": "Monster Clearing",
+      "pl": "Polana potwora",
+      "uk": "Галявина з монстром"
+    },
+    "home_description": {
+      "en": "Quest: Travel to the village.",
+      "pl": "Zadanie: Wyrusz do wioski.",
+      "uk": "Завдання: вирушити до села."
+    },
+    "village_description": {
+      "en": "Quest: Travel from the village into the Deep Forest.",
+      "pl": "Zadanie: Przejdź z wioski do Głębokiego lasu.",
+      "uk": "Завдання: пройти із села до Темного лісу."
+    },
+    "forest_description": {
+      "en": "Quest: Defeat the monster in the Deep Forest.",
+      "pl": "Zadanie: Pokonaj potwora w Głębokim lesie.",
+      "uk": "Завдання: перемогти монстра в Темному лісі."
+    },
+    "forest_cleared": {
+      "en": "The monster is defeated. The forest is open to explore.",
+      "pl": "Potwór został pokonany. Las jest otwarty do eksploracji.",
+      "uk": "Монстра переможено. Ліс відкритий для дослідження."
+    },
+    "go_village": {
+      "en": "→ Village",
+      "pl": "→ Wioska",
+      "uk": "→ Село"
+    },
+    "go_forest": {
+      "en": "→ Deep Forest",
+      "pl": "→ Głęboki las",
+      "uk": "→ Темний ліс"
+    },
+    "go_clearing": {
+      "en": "→ Monster Clearing",
+      "pl": "→ Polana potwora",
+      "uk": "→ Галявина з монстром"
+    },
+    "back_home": {
+      "en": "← Home",
+      "pl": "← Dom",
+      "uk": "← Дім"
+    },
+    "back_village": {
+      "en": "← Village",
+      "pl": "← Wioska",
+      "uk": "← Село"
+    },
+    "hearts": {
+      "en": "HEARTS  %1$s",
+      "pl": "SERCA  %1$s",
+      "uk": "СЕРЦЯ  %1$s"
+    },
+    "feedback_try_again": {
+      "en": "💡 Try again",
+      "pl": "💡 Spróbuj ponownie",
+      "uk": "💡 Спробуй ще раз"
+    },
+    "feedback_incorrect": {
+      "en": "❌ Incorrect answer. Hearts left: %1$d. The same task remains.",
+      "pl": "❌ Błędna odpowiedź. Pozostałe serca: %1$d. To samo zadanie pozostaje.",
+      "uk": "❌ Неправильна відповідь. Залишилося сердець: %1$d. Завдання не змінюється."
+    },
+    "mastery_maximum": {
+      "en": "Maximum",
+      "pl": "Maksymalny",
+      "uk": "Максимальний"
+    },
+    "mastery_medium": {
+      "en": "Medium",
+      "pl": "Średni",
+      "uk": "Середній"
+    },
+    "mastery_minimum": {
+      "en": "Minimum",
+      "pl": "Minimalny",
+      "uk": "Мінімальний"
+    },
+    "task_solved_maximum": {
+      "en": "★★★  TASK SOLVED\nMaximum",
+      "pl": "★★★  ZADANIE ROZWIĄZANE\nMaksymalny",
+      "uk": "★★★  ЗАВДАННЯ РОЗВ’ЯЗАНО\nМаксимальний"
+    },
+    "task_solved_medium": {
+      "en": "★★☆  TASK SOLVED\nMedium",
+      "pl": "★★☆  ZADANIE ROZWIĄZANE\nŚredni",
+      "uk": "★★☆  ЗАВДАННЯ РОЗВ’ЯЗАНО\nСередній"
+    },
+    "task_solved_minimum": {
+      "en": "★☆☆  TASK SOLVED\nMinimum",
+      "pl": "★☆☆  ZADANIE ROZWIĄZANE\nMinimalny",
+      "uk": "★☆☆  ЗАВДАННЯ РОЗВ’ЯЗАНО\nМінімальний"
+    },
+    "victory_title": {
+      "en": "Victory!",
+      "pl": "Zwycięstwo!",
+      "uk": "Перемога!"
+    },
+    "victory_message": {
+      "en": "Task solved in %1$d attempt(s). Mastery: %2$s.",
+      "pl": "Zadanie rozwiązane w %1$d próbie. Poziom opanowania: %2$s.",
+      "uk": "Завдання розв’язано з %1$d спроби. Рівень майстерності: %2$s."
+    },
+    "return_to_location": {
+      "en": "↩ Return to location",
+      "pl": "↩ Wróć do lokacji",
+      "uk": "↩ Повернутися до локації"
+    },
+    "defeat_title": {
+      "en": "Battle lost",
+      "pl": "Przegrana walka",
+      "uk": "Бій програно"
+    },
+    "defeat_message": {
+      "en": "All 3 hearts are lost. The quest is not complete — you can try the clearing again.",
+      "pl": "Wszystkie 3 serca zostały stracone. Zadanie nie jest ukończone — możesz ponownie spróbować na polanie.",
+      "uk": "Усі 3 серця втрачені. Завдання не виконано — можна знову піти на галявину."
+    },
+    "cancel": {
+      "en": "Cancel",
+      "pl": "Anuluj",
+      "uk": "Скасувати"
+    },
+    "language_name_en": {
+      "en": "English",
+      "pl": "English",
+      "uk": "English"
+    },
+    "language_name_pl": {
+      "en": "Polski",
+      "pl": "Polski",
+      "uk": "Polski"
+    },
+    "language_name_uk": {
+      "en": "Українська",
+      "pl": "Українська",
+      "uk": "Українська"
+    },
+    "localization_diagnostics_title": {
+      "en": "Localization diagnostics",
+      "pl": "Diagnostyka tłumaczeń",
+      "uk": "Діагностика локалізації"
+    },
+    "close": {
+      "en": "Close",
+      "pl": "Zamknij",
+      "uk": "Закрити"
+    }
+  }
+}
