@@ -49,8 +49,19 @@ object AppLocale {
     }
 
     fun available(context: Context): List<SupportedLanguage> {
+        val nameKeys = mapOf(
+            "en" to "ui.language_name_en",
+            "pl" to "ui.language_name_pl",
+            "uk" to "ui.language_name_uk"
+        )
+        val displayLanguages = languages.map { language ->
+            val localizedName = runCatching {
+                LocalizationManager.text(nameKeys.getValue(language.code))
+            }.getOrDefault(language.displayName)
+            language.copy(displayName = localizedName)
+        }
         val collator = Collator.getInstance(Locale.forLanguageTag(currentCode(context)))
-        return languages.sortedWith { left, right ->
+        return displayLanguages.sortedWith { left, right ->
             val byName = collator.compare(left.displayName, right.displayName)
             if (byName != 0) byName else left.code.compareTo(right.code)
         }
