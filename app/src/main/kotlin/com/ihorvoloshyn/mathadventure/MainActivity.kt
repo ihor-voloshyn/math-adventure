@@ -202,18 +202,18 @@ class MainActivity : Activity() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(8, 2, 8, 12)
         }
+        heartsText.setPadding(16, 8, 16, 8)
+        heartsText.background = panelBackground(0xD91B2638.toInt(), 22f)
+        heartsText.visibility = View.GONE
+        // Keep battle hearts inside the task panel. A floating top-right HUD
+        // overlaps the language selector on compact screens and in translations.
+        taskPanel.addView(heartsText, LinearLayout.LayoutParams(-1, -2))
         taskPanel.addView(taskText, LinearLayout.LayoutParams(-1, -2))
         taskPanel.addView(answers, LinearLayout.LayoutParams(-1, 122))
         val taskParams = FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
             setMargins(18, 0, 18, 132)
         }
         root.addView(taskPanel, taskParams)
-        heartsText.setPadding(16, 8, 16, 8)
-        heartsText.background = panelBackground(0xD91B2638.toInt(), 22f)
-        heartsText.visibility = View.GONE
-        root.addView(heartsText, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT).apply {
-            setMargins(0, 18, 18, 0)
-        })
         root.addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
         renderStage()
