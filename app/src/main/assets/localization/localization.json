@@ -185,6 +185,11 @@
       "en": "Close",
       "pl": "Zamknij",
       "uk": "Закрити"
+    },
+    "copy": {
+      "en": "Copy",
+      "pl": "Kopiuj",
+      "uk": "Копіювати"
     }
   },
   "locations": {},
