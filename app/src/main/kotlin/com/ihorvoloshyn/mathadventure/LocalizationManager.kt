@@ -25,6 +25,9 @@ object LocalizationManager {
 
     private val emergencyEnglish = mapOf(
         "ui.app_name" to "Math Adventure",
+        "ui.language_name_en" to "English",
+        "ui.language_name_pl" to "Polski",
+        "ui.language_name_uk" to "Українська",
         "ui.language_picker_title" to "Choose language",
         "ui.language_button" to "Language: %1\$s",
         "ui.location_home" to "Home",
