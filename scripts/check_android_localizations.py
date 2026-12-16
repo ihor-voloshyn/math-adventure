@@ -59,9 +59,17 @@ def main():
     if not CATALOG.exists():
         fail(f"missing catalog: {CATALOG.relative_to(ROOT)}")
         return 1
+    def reject_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
     try:
-        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_keys)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
         fail(f"invalid JSON: {exc}")
         return 1
     if catalog.get("schemaVersion") != 1:
