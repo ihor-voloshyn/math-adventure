@@ -229,7 +229,9 @@ class MainActivity : Activity() {
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 AppLocale.setLanguage(this, languages[which].code)
                 dialog.dismiss()
-                recreate()
+                // All game UI is rendered from LocalizationManager; refresh in place so the
+                // current location, active battle and generated task remain untouched.
+                renderStage()
             }
             .setNegativeButton(t("ui.cancel"), null)
             .show()
