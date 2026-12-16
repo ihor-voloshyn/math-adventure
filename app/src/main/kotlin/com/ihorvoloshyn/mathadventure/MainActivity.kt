@@ -84,6 +84,7 @@ class MainActivity : Activity() {
     private lateinit var taskText: TextView
     private lateinit var heartsText: TextView
     private lateinit var languageAction: Button
+    private lateinit var resetProgressAction: Button
 
     private fun t(key: String, vararg args: Any?): String = LocalizationManager.text(key, *args)
 
@@ -165,6 +166,13 @@ class MainActivity : Activity() {
                 } else false
             }
         }
+        resetProgressAction = gameButton().apply {
+            setTextSize(11f)
+            setOnClickListener { showResetProgressConfirmation() }
+        }
+        hudHeader.addView(resetProgressAction, LinearLayout.LayoutParams(-2, 42).apply {
+            marginEnd = 6
+        })
         hudHeader.addView(languageAction, LinearLayout.LayoutParams(-2, 42))
         hud.addView(hudHeader)
         hud.addView(message)
@@ -237,9 +245,46 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun showResetProgressConfirmation() {
+        AlertDialog.Builder(this)
+            .setTitle(t("ui.reset_progress_title"))
+            .setMessage(t("ui.reset_progress_message"))
+            .setPositiveButton(t("ui.reset_progress_confirm")) { _, _ ->
+                resetGameProgress()
+            }
+            .setNegativeButton(t("ui.cancel"), null)
+            .show()
+    }
+
+    private fun resetGameProgress() {
+        // Clear only game-state stores. Keep language selection and localization diagnostics.
+        val progressStores = listOf(
+            "math_adventure_progress",
+            "math_adventure_mastery",
+            "math_adventure_quests",
+            "math_adventure_game_progression",
+            "math_adventure_quest_progression_outbox"
+        )
+        progressStores.forEach { name ->
+            check(getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()) {
+                "Failed to clear game progress store: $name"
+            }
+        }
+
+        stage = Stage.HOME
+        generated = null
+        combatState = null
+        combatTaskIndex = 0
+        combatInputLocked = false
+        disabledCombatAnswers.clear()
+        combatOriginStage = Stage.FOREST
+        recreate()
+    }
+
     private fun updateLanguageButton() {
         val current = AppLocale.available(this).firstOrNull { it.code == AppLocale.currentCode(this) }
         languageAction.text = t("ui.language_button", current?.displayName ?: "English")
+        resetProgressAction.text = t("ui.reset_progress_button")
     }
 
     private fun ensureQuestStarted(questId: String) {
