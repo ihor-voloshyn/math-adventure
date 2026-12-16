@@ -45,7 +45,7 @@ The localization resolver records these diagnostic categories:
 | `LOCALIZATION_CATALOG_LOAD_ERROR` | Catalog cannot be loaded or parsed |
 | `LOCALIZATION_FORMAT_ERROR` | Runtime formatting arguments do not match a template |
 
-Each record includes the stable key when applicable, requested locale, actual locale used when applicable, and app/catalog version. Events are stored locally for offline operation, deduplicated within a session and aggregated to avoid repeated writes during rendering. They must not contain personal data, answers or player progress. A developer-accessible diagnostic summary/export is required; the debug build exposes it by long-pressing the language selector and copying the summary to the clipboard. Remote telemetry is out of scope until separately approved with privacy and consent rules.
+Each record includes the stable key when applicable, requested locale, actual locale used when applicable, app version and catalog schema version. Events are stored locally for offline operation, deduplicated within a session and aggregated to avoid repeated writes during rendering. They must not contain personal data, answers or player progress. A developer-accessible diagnostic summary/export is required; the debug build exposes it by long-pressing the language selector and copying the summary to the clipboard. Remote telemetry is out of scope until separately approved with privacy and consent rules.
 
 ## Quality gates
 
