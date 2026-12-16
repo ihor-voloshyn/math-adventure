@@ -1,6 +1,8 @@
 package com.ihorvoloshyn.mathadventure
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -80,6 +82,11 @@ class MainActivity : Activity() {
     private lateinit var taskPanel: LinearLayout
     private lateinit var taskText: TextView
     private lateinit var heartsText: TextView
+    private lateinit var languageAction: Button
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,7 +135,17 @@ class MainActivity : Activity() {
         }
         title = textView(24f).apply { setTypeface(typeface, android.graphics.Typeface.BOLD) }
         message = textView(16f).apply { setPadding(0, 8, 0, 4) }
-        hud.addView(title)
+        val hudHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        hudHeader.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+        languageAction = gameButton().apply {
+            setTextSize(12f)
+            setOnClickListener { showLanguagePicker() }
+        }
+        hudHeader.addView(languageAction, LinearLayout.LayoutParams(-2, 42))
+        hud.addView(hudHeader)
         hud.addView(message)
 
         val bottom = LinearLayout(this).apply {
@@ -179,6 +196,26 @@ class MainActivity : Activity() {
         root.addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
         renderStage()
+    }
+
+    private fun showLanguagePicker() {
+        val languages = AppLocale.available(this)
+        val labels = languages.map { it.displayName }.toTypedArray()
+        val selected = languages.indexOfFirst { it.code == AppLocale.currentCode(this) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.language_picker_title)
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                AppLocale.setLanguage(this, languages[which].code)
+                dialog.dismiss()
+                recreate()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun updateLanguageButton() {
+        val current = AppLocale.available(this).firstOrNull { it.code == AppLocale.currentCode(this) }
+        languageAction.text = getString(R.string.language_button, current?.displayName ?: "English")
     }
 
     private fun ensureQuestStarted(questId: String) {
@@ -310,8 +347,8 @@ class MainActivity : Activity() {
 
     private fun showIncorrectFeedback() {
         val state = combatState ?: return
-        title.text = "💡 Попробуй ещё раз"
-        message.text = "❌ Неверный ответ. Осталось сердец: ${state.heroHearts}. Та же задача остаётся."
+        title.text = getString(R.string.feedback_try_again)
+        message.text = getString(R.string.feedback_incorrect, state.heroHearts)
         heartsText.animate()
             .scaleX(1.18f)
             .scaleY(1.18f)
@@ -340,8 +377,8 @@ class MainActivity : Activity() {
             repeat(state.heroHearts) { append("♥ ") }
             repeat(state.maxHeroHearts - state.heroHearts) { append("♡ ") }
         }.trim()
-        heartsText.text = "СЕРДЦА  $hearts"
-        title.text = "Поляна с монстром"
+        heartsText.text = getString(R.string.hearts, hearts)
+        title.text = getString(R.string.clearing_title)
     }
 
     private fun textView(size: Float) = TextView(this).apply {
@@ -413,27 +450,27 @@ class MainActivity : Activity() {
                 recordQuestObjective("story_first_battle", "win_first_battle")
                 val attempts = combatState!!.attemptsUsed + 1
                 val masteryLabel = when (attempts) {
-                    1 -> "Максимум"
-                    2 -> "Среднее"
-                    else -> "Минимум"
+                    1 -> getString(R.string.mastery_maximum)
+                    2 -> getString(R.string.mastery_medium)
+                    else -> getString(R.string.mastery_minimum)
                 }
                 answers.visibility = View.GONE
                 taskPanel.visibility = View.VISIBLE
                 taskPanel.alpha = 0f
                 taskPanel.scaleX = 0.88f
                 taskPanel.scaleY = 0.88f
-                heartsText.text = "СЕРДЦА  " + buildString {
+                heartsText.text = getString(R.string.hearts, buildString {
                     repeat(combatState!!.heroHearts) { append("♥ ") }
                     repeat(combatState!!.maxHeroHearts - combatState!!.heroHearts) { append("♡ ") }
-                }.trim()
+                }.trim())
                 taskText.text = when (attempts) {
-                    1 -> "★★★  ЗАДАЧА РЕШЕНА\nМаксимум"
-                    2 -> "★★☆  ЗАДАЧА РЕШЕНА\nСреднее"
-                    else -> "★☆☆  ЗАДАЧА РЕШЕНА\nМинимум"
+                    1 -> getString(R.string.task_solved_maximum)
+                    2 -> getString(R.string.task_solved_medium)
+                    else -> getString(R.string.task_solved_minimum)
                 }
-                title.text = "Победа!"
-                message.text = "Задача решена с $attempts попытки. Мастерство: $masteryLabel."
-                action.text = "↩ Вернуться в локацию"
+                title.text = getString(R.string.victory_title)
+                message.text = getString(R.string.victory_message, attempts, masteryLabel)
+                action.text = getString(R.string.return_to_location)
                 backAction.visibility = View.GONE
                 taskPanel.animate()
                     .alpha(1f)
@@ -454,8 +491,8 @@ class MainActivity : Activity() {
                 taskPanel.alpha = 1f
                 taskPanel.scaleX = 1f
                 taskPanel.scaleY = 1f
-                title.text = "Бой проигран"
-                message.text = "Все 3 сердца потеряны. Задание не выполнено — можно снова пойти на поляну."
+                title.text = getString(R.string.defeat_title)
+                message.text = getString(R.string.defeat_message)
                 renderStage()
             }
             CombatResolution.INCORRECT -> Unit
@@ -463,6 +500,7 @@ class MainActivity : Activity() {
     }
 
     private fun onPrimaryAction() {
+        updateLanguageButton()
         when (stage) {
             Stage.HOME -> {
                 stage = Stage.VILLAGE
@@ -510,31 +548,31 @@ class MainActivity : Activity() {
         when (stage) {
             Stage.HOME -> {
                 action.visibility = View.VISIBLE
-                title.text = "Дом"
-                message.text = "Задание: Отправиться в деревню."
-                action.text = "→ Деревня"
+                title.text = getString(R.string.location_home)
+                message.text = getString(R.string.home_description)
+                action.text = getString(R.string.go_village)
                 answers.visibility = View.GONE
             }
             Stage.VILLAGE -> {
                 action.visibility = View.VISIBLE
-                title.text = "Деревня"
-                message.text = "Задание: Пройти из деревни в Дремучий лес."
-                action.text = "→ Дремучий лес"
-                backAction.text = "← Дом"
+                title.text = getString(R.string.location_village)
+                message.text = getString(R.string.village_description)
+                action.text = getString(R.string.go_forest)
+                backAction.text = getString(R.string.back_home)
                 answers.visibility = View.GONE
             }
             Stage.FOREST -> {
-                title.text = "Дремучий лес"
+                title.text = getString(R.string.location_forest)
                 val defeated = questEngine.availability(playerId, "story_first_battle") == QuestState.COMPLETED
                 if (defeated) {
-                    message.text = "Монстр побеждён. Лес открыт для исследования."
+                    message.text = getString(R.string.forest_cleared)
                     action.visibility = View.GONE
                 } else {
                     action.visibility = View.VISIBLE
-                    message.text = "Задание: Сразиться с монстром в Дремучем лесу."
-                    action.text = "→ Поляна с монстром"
+                    message.text = getString(R.string.forest_description)
+                    action.text = getString(R.string.go_clearing)
                 }
-                backAction.text = "← Деревня"
+                backAction.text = getString(R.string.back_village)
                 answers.visibility = View.GONE
             }
             Stage.COMBAT -> {
