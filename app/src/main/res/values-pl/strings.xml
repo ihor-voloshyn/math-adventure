@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Math Adventure</string>
+    <string name="language_picker_title">Wybierz język</string>
+    <string name="language_button">Język: %1$s</string>
+    <string name="location_home">Dom</string>
+    <string name="location_village">Wioska</string>
+    <string name="location_forest">Głęboki las</string>
+    <string name="clearing_title">Polana potwora</string>
+    <string name="home_description">Zadanie: Wyrusz do wioski.</string>
+    <string name="village_description">Zadanie: Przejdź z wioski do Głębokiego lasu.</string>
+    <string name="forest_description">Zadanie: Pokonaj potwora w Głębokim lesie.</string>
+    <string name="forest_cleared">Potwór został pokonany. Las jest otwarty do eksploracji.</string>
+    <string name="go_village">→ Wioska</string>
+    <string name="go_forest">→ Głęboki las</string>
+    <string name="go_clearing">→ Polana potwora</string>
+    <string name="back_home">← Dom</string>
+    <string name="back_village">← Wioska</string>
+    <string name="hearts">SERCA  %1$s</string>
+    <string name="feedback_try_again">💡 Spróbuj ponownie</string>
+    <string name="feedback_incorrect">❌ Błędna odpowiedź. Pozostałe serca: %1$d. To samo zadanie pozostaje.</string>
+    <string name="mastery_maximum">Maksymalny</string>
+    <string name="mastery_medium">Średni</string>
+    <string name="mastery_minimum">Minimalny</string>
+    <string name="task_solved_maximum">★★★  ZADANIE ROZWIĄZANE\nMaksymalny</string>
+    <string name="task_solved_medium">★★☆  ZADANIE ROZWIĄZANE\nŚredni</string>
+    <string name="task_solved_minimum">★☆☆  ZADANIE ROZWIĄZANE\nMinimalny</string>
+    <string name="victory_title">Zwycięstwo!</string>
+    <string name="victory_message">Zadanie rozwiązane w %1$d próbie. Poziom opanowania: %2$s.</string>
+    <string name="return_to_location">↩ Wróć do lokacji</string>
+    <string name="defeat_title">Przegrana walka</string>
+    <string name="defeat_message">Wszystkie 3 serca zostały stracone. Zadanie nie jest ukończone — możesz ponownie spróbować na polanie.</string>
+</resources>
