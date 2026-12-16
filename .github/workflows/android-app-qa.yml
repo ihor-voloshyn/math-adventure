@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 jobs:
-  android:
-    name: Android compile and tests
+  unit-tests:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,12 +41,27 @@ jobs:
           gradle :app:dependencies --configuration releaseUnitTestCompileClasspath --no-build-cache
           echo '--- junit dependency insight ---'
           gradle :app:dependencyInsight --dependency junit --configuration debugUnitTestCompileClasspath --no-build-cache
-      - name: Build debug APK
-        run: gradle :app:test :app:assembleDebug
+      - name: Run unit tests
+        run: gradle test --no-build-cache
+
+  build-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Assemble debug APK
+        run: gradle :app:assembleDebug --no-build-cache
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: math-adventure-dev10-apk
+          name: math-adventure-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
