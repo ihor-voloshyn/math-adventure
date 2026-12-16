@@ -205,6 +205,7 @@ class MainActivity : Activity() {
         heartsText.setPadding(16, 8, 16, 8)
         heartsText.background = panelBackground(0xD91B2638.toInt(), 22f)
         heartsText.visibility = View.GONE
+        // HUD layout rule: combat hearts stay inside the task panel, never in the language-selector corner.
         // Keep battle hearts inside the task panel. A floating top-right HUD
         // overlaps the language selector on compact screens and in translations.
         taskPanel.addView(heartsText, LinearLayout.LayoutParams(-1, -2))
