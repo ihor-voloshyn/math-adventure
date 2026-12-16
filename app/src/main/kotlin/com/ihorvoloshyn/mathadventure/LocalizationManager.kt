@@ -17,6 +17,7 @@ object LocalizationManager {
     private const val DIAGNOSTICS_KEY = "aggregated_events"
     private const val MAX_DIAGNOSTIC_KEYS = 100
     private const val CATALOG_VERSION = "1"
+    private val APP_VERSION = BuildConfig.VERSION_NAME
 
     private lateinit var appContext: Context
     private var catalog: JSONObject? = null
@@ -128,7 +129,7 @@ object LocalizationManager {
     @Synchronized
     private fun record(event: String, key: String, requested: String, actual: String) {
         if (!::appContext.isInitialized) return
-        val identity = listOf(event, key, requested, actual, CATALOG_VERSION).joinToString("|")
+        val identity = listOf(event, key, requested, actual, APP_VERSION, CATALOG_VERSION).joinToString("|")
         if (!sessionEvents.add(identity)) return
 
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -138,6 +139,7 @@ object LocalizationManager {
             put("key", key)
             put("requested_locale", requested)
             put("actual_locale", actual)
+            put("app_version", APP_VERSION)
             put("catalog_version", CATALOG_VERSION)
             put("count", 0)
         }
