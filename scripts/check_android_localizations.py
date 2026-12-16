@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_LOCALE = ROOT / "app/src/main/kotlin/com/ihorvoloshyn/mathadventure/AppLocale.kt"
 RES = ROOT / "app/src/main/res"
 RESOURCE_TAGS = {"string", "plurals", "string-array"}
-LOCALE_DECLARATION = re.compile(r'SupportedLanguage\\("([a-z]{2})",\\s*"([^"]+)"\\)')
+LOCALE_DECLARATION = re.compile(r'SupportedLanguage\("([a-z]{2})",\s*"([^"]+)"\)')
 PLACEHOLDER = re.compile(
-    r"%(?:(\\d+)\\$)?[-#+ 0,(<]*\\d*(?:\\.\\d+)?([a-zA-Z])"
+    r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])"
 )
 
 
