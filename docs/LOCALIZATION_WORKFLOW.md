@@ -1,80 +1,109 @@
-# Android localization workflow
+# Localization workflow
 
 ## Supported locales
 
-The Android prototype currently ships with:
+The initial release supports exactly these locales, displayed in locale-aware alphabetical order by native language name:
 
-- `en` — English (source language)
+- `en` — English (canonical/default language)
 - `pl` — Polski
 - `uk` — Українська
 
-The supported-language registry is `AppLocale.kt`. The English source resources live in
-`app/src/main/res/values/strings.xml`; each additional locale has a matching
-`values-<language-code>/strings.xml` directory. The language picker uses text names (no flags)
-and sorts them with the current locale's collation rules.
+Use native language names, never flags. Additional locales must be addable without changing the localization architecture. Russian is not part of the initial release.
 
-## Add a language
+## Single localization source
 
-1. Choose a two-letter ISO 639-1 language code for the app locale (for example, `ru` for Russian).
-2. Add `SupportedLanguage("<code>", "<native language name>")` to the registry in
-   `AppLocale.kt`. Do not add a locale until its resource file is ready.
-3. Create `app/src/main/res/values-<code>/strings.xml`.
-4. Copy the resource names and resource types from the English source file, then translate
-   values only. Keep every formatting placeholder intact (for example, `%1$d` and `%2$s`).
-5. Run `python3 scripts/check_android_localizations.py` and the Android build/tests.
-6. Review the language picker, long strings, line wrapping, number/date formatting and RTL
-   layout where applicable on a real device or emulator.
+The target architecture uses one bundled file for all application and game text:
 
-The checker is part of Repository QA and fails the pull request if a registered locale is
-missing, a resource is missing/extra, resource types differ, formatting placeholders drift,
-or a string-array has a different number of items.
+`app/src/main/assets/localization/localization.json`
 
-## Resource rules
+Do not create one file per language or separate authoring files per content category. The JSON is organized by content namespace, and each translatable leaf contains all locale values:
 
-- Resource names are stable identifiers, not user-facing text. Never translate or rename them.
-- English is the canonical source. Update English first, then update every supported locale in
-  the same change.
-- Use Android `<plurals>` for count-dependent phrases. Do not build grammar by concatenating
-  translated fragments. The checker validates plural resource names and formatting placeholders;
-  each language may use the plural quantity categories required by Android for that locale.
-- Use positional format arguments (`%1$s`, `%2$d`) when a string has more than one argument.
-  This allows translators to reorder words without changing code.
-- Use `formatted="false"` only for text that intentionally contains percent signs which must
-  not be interpreted as formatting placeholders.
-- Prefer Android resource formatting and locale-aware APIs for numbers, dates, times and
-  measurements. Never format these values by concatenating localized words in Kotlin.
-- Do not use language flags as identifiers. Show native language names.
-- Missing translations must be caught in CI; English is a runtime fallback, not a substitute
-  for completing a release translation.
+```json
+{
+  "schemaVersion": 1,
+  "ui": {
+    "start_game": {
+      "en": "Start game",
+      "pl": "Rozpocznij grę",
+      "uk": "Почати гру"
+    }
+  },
+  "locations": {
+    "house": {
+      "name": {
+        "en": "Hero's House",
+        "pl": "Dom bohatera",
+        "uk": "Будинок bohatera"
+      }
+    }
+  }
+}
+```
 
-## Future learning and story content
+The example illustrates the shape; production values must be reviewed translations. Namespaces may include `ui`, `locations`, `characters`, `quests`, `dialogues`, `items`, `hints`, `feedback` and learning content. Stable keys are language-neutral identifiers in snake_case. Every leaf must contain locale values, not nested language-root objects.
 
-This resource mechanism is for short app UI text. As quests, dialogue, hints, item descriptions
-and curriculum content grow, move those texts into structured content catalogs keyed by stable
-IDs (for example, `quest.forest.first_battle.title`), with one locale file/catalog per language.
-Keep IDs, math blueprints, operands, correct answers, validation rules, mastery evidence and
-adaptive decisions language-neutral.
+The bundled JSON must be available offline. It is the single source of localized strings after migration; Android `strings.xml` files must not remain a parallel source of application/game copy. Keep player settings and progress in their appropriate persistence stores; do not put translations in a database.
 
-The content pipeline must follow these boundaries:
+> Implementation status: the current localization PR still uses Android string resources. The single-file JSON design is the approved target and must be implemented and validated before the old resource-based localization is removed.
 
-- The math engine owns answer generation and correctness. Never derive an answer by parsing
-  translated display text.
-- A task blueprint stores structured mathematical data separately from its localized prompt,
-  hint and feedback.
-- Locale changes affect presentation only. They must not change task IDs, generated values,
-  progress, mastery, quest state or save data.
-- Every content catalog must declare its source locale and be checked for missing IDs,
-  unsupported IDs and placeholder mismatches before release.
-- Localize number formatting, units, accessibility labels and text direction as presentation
-  concerns; do not encode locale-specific grammar into math logic.
+## Language selection and fallback
+
+- English (`en`) is the canonical source and default language.
+- On first launch, use the device language only if it is supported; otherwise select English.
+- Persist the user's explicit language choice separately from game and learning progress. Changing language must never reset progress.
+- Resolve each text key independently, in this order:
+  1. Value for the currently selected language.
+  2. English (`en`) value for that same key.
+  3. A built-in technical placeholder such as `Text unavailable` if the English value is also absent or blank.
+- Never switch the whole application language because one individual translation is missing.
+- If the requested key does not exist, use the same technical placeholder and register a distinct missing-key diagnostic.
+- The built-in emergency UI strings must not depend on loading the JSON file. If the file is missing, malformed or cannot be parsed, the app must still show a minimal usable English interface and register a catalog-load failure.
+- Placeholders are a last-resort resilience mechanism, not acceptable release content. Missing English values for critical UI, navigation, math-task prompts, answer feedback or controls are release-blocking defects.
+
+## Runtime diagnostics and fallback events
+
+Whenever a non-English selected locale falls back to English, record a `LOCALIZATION_FALLBACK` diagnostic with at least:
+
+- stable localization key;
+- requested locale;
+- actual locale used (`en`);
+- diagnostic category and app/catalog version.
+
+Also distinguish:
+- `LOCALIZATION_MISSING_KEY` — requested key does not exist;
+- `LOCALIZATION_MISSING_DEFAULT` — key exists but its English value is absent or blank;
+- `LOCALIZATION_CATALOG_LOAD_ERROR` — JSON is missing, malformed or cannot be loaded.
+
+Diagnostics must work offline and be stored locally. Deduplicate identical events within a session; aggregate counts rather than writing an event on every repeated render. Do not include personal data, answers, or learning/game progress in localization diagnostics. Provide a developer-accessible way to inspect/export the diagnostic summary. Any future remote reporting must be explicitly designed with privacy and consent requirements; it is not part of the offline-first baseline.
+
+## Add or update translations
+
+1. Add or update the English value first in the single JSON file.
+2. Add translations for every currently supported locale under the same key.
+3. Preserve stable keys; never encode translated text in identifiers.
+4. Keep formatting placeholders identical across locales, including argument indexes and types.
+5. Run the JSON schema/localization validator and Android build/tests.
+6. Review text length, line wrapping, accessibility labels, number/date formatting and text direction on supported device sizes.
+
+The CI validator must check JSON syntax, schema version, supported locale set, unique/stable key structure, non-empty English source values, translation leaf shape, placeholder parity, and invalid or unexpected locale codes. Missing translations in `pl` or `uk` may use English at runtime but must be reported by validation as incomplete translations. Missing English values for critical keys must fail CI.
+
+## Content and math-engine boundaries
+
+- Localization is presentation-only. It must not affect math IDs, task generation, operands, correct answers, validation, Mastery, adaptive decisions, quest state or save data.
+- The math engine is the sole authority for answer generation and correctness. Never derive an answer by parsing translated display text.
+- Store mathematical task data separately from localized prompt, hint and feedback text.
+- Localize number formatting, units, accessibility labels and text direction as presentation concerns; do not encode locale-specific grammar into math logic.
+- Keep the JSON bundled so the core game remains fully playable offline.
 
 ## Release checklist
 
-- [ ] Every registered locale has a complete, validated resource/catalog set.
-- [ ] Resource names and placeholder signatures match English.
-- [ ] Plural forms are grammatically correct for the target language.
-- [ ] Long text fits supported phone sizes without clipping.
-- [ ] Language selection persists after app restart and does not reset progress.
-- [ ] Unsupported device languages fall back to English on first launch.
-- [ ] Switching locale does not alter math generation, validation, mastery or game state.
-- [ ] A reviewer has checked each supported locale on a device/emulator.
+- [ ] One bundled `localization.json` contains all supported languages and all app/game text.
+- [ ] English is the canonical source and first-launch default when the device language is unsupported.
+- [ ] Missing selected-locale values fall back per key to English.
+- [ ] Missing English values or unknown keys show the built-in placeholder and create diagnostics.
+- [ ] A damaged/missing JSON catalog still leaves a minimal usable English UI.
+- [ ] Diagnostics are offline, deduplicated per session and contain no personal or gameplay data.
+- [ ] CI validates the JSON structure, English source values and translation completeness.
+- [ ] Language choice persists and switching languages does not change progress.
+- [ ] Math generation, validation, mastery and game state are locale-independent.
+- [ ] Each supported locale has been reviewed on a device/emulator.
