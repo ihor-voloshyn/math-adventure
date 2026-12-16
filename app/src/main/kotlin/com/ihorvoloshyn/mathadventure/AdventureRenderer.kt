@@ -81,12 +81,15 @@ class AdventureRenderer(context: Context) : View(context) {
         paint.color = if (victory) 0x163B6B28 else 0x10000000
         canvas.drawRect(0f, 0f, w, h, paint)
 
-        val ground = h * .82f
-        val heroHeight = h * .43f
+        // Keep the combatants in the upper scene viewport. The lower part of
+        // the screen is reserved for the task panel (hearts, prompt and answers),
+        // so characters must never be drawn behind that interactive UI.
+        val ground = h * .57f
+        val heroHeight = h * .29f
         val heroWidth = heroHeight * .70f
-        val enemyHeight = h * .47f
+        val enemyHeight = h * .32f
         val enemyWidth = enemyHeight * .83f
-        val petHeight = h * .20f
+        val petHeight = h * .14f
 
         drawContain(canvas, hero, RectF(w * .08f, ground - heroHeight, w * .08f + heroWidth, ground))
         drawContain(canvas, pet, RectF(w * .30f, ground - petHeight, w * .30f + petHeight, ground))
