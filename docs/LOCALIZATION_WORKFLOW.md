@@ -15,7 +15,7 @@ and sorts them with the current locale's collation rules.
 
 ## Add a language
 
-1. Choose a valid BCP-47 language code (for example, `ru` for Russian).
+1. Choose a two-letter ISO 639-1 language code for the app locale (for example, `ru` for Russian).
 2. Add `SupportedLanguage("<code>", "<native language name>")` to the registry in
    `AppLocale.kt`. Do not add a locale until its resource file is ready.
 3. Create `app/src/main/res/values-<code>/strings.xml`.
