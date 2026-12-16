@@ -578,7 +578,7 @@ class MainActivity : Activity() {
             Stage.COMBAT -> {
                 val state = combatState ?: return
                 updateCombatHud(state)
-                message.text = "Задание: Сразиться с монстром в Дремучем лесу."
+                message.text = getString(R.string.forest_description)
                 action.text = ""
                 backAction.visibility = View.GONE
                 answers.visibility = View.VISIBLE
