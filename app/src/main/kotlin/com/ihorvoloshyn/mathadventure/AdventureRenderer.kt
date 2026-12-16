@@ -84,12 +84,14 @@ class AdventureRenderer(context: Context) : View(context) {
         // Keep the combatants in the upper scene viewport. The lower part of
         // the screen is reserved for the task panel (hearts, prompt and answers),
         // so characters must never be drawn behind that interactive UI.
-        val ground = h * .57f
-        val heroHeight = h * .29f
+        // The task panel occupies the lower part of the screen. Keep a
+        // deliberate safety gap so character faces and bodies never sit under it.
+        val ground = h * .49f
+        val heroHeight = h * .26f
         val heroWidth = heroHeight * .70f
-        val enemyHeight = h * .32f
+        val enemyHeight = h * .28f
         val enemyWidth = enemyHeight * .83f
-        val petHeight = h * .14f
+        val petHeight = h * .13f
 
         drawContain(canvas, hero, RectF(w * .08f, ground - heroHeight, w * .08f + heroWidth, ground))
         drawContain(canvas, pet, RectF(w * .30f, ground - petHeight, w * .30f + petHeight, ground))
