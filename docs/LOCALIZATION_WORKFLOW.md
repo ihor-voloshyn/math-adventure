@@ -75,7 +75,7 @@ Also distinguish:
 - `LOCALIZATION_CATALOG_LOAD_ERROR` — JSON is missing, malformed or cannot be loaded;
 - `LOCALIZATION_FORMAT_ERROR` — a runtime formatting argument does not match the stored template.
 
-Diagnostics must work offline and be stored locally. Deduplicate identical events within a session; aggregate counts rather than writing an event on every repeated render. Do not include personal data, answers, or learning/game progress in localization diagnostics. Provide a developer-accessible way to inspect/export the diagnostic summary. Any future remote reporting must be explicitly designed with privacy and consent requirements; it is not part of the offline-first baseline.
+Diagnostics must work offline and be stored locally. Deduplicate identical events within a session; aggregate counts rather than writing an event on every repeated render. Do not include personal data, answers, or learning/game progress in localization diagnostics. Provide a developer-accessible way to inspect and copy/export the diagnostic summary; the debug build exposes this from the language selector's long-press action. Any future remote reporting must be explicitly designed with privacy and consent requirements; it is not part of the offline-first baseline.
 
 ## Add or update translations
 
