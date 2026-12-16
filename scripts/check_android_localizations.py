@@ -1,164 +1,87 @@
 #!/usr/bin/env python3
-"""Validate Android localization resources against the English source locale."""
-
-from collections import Counter
-from pathlib import Path
+"""Validate the single bundled localization catalog."""
+import json
 import re
 import sys
-import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_LOCALE = ROOT / "app/src/main/kotlin/com/ihorvoloshyn/mathadventure/AppLocale.kt"
-RES = ROOT / "app/src/main/res"
-RESOURCE_TAGS = {"string", "plurals", "string-array"}
-LOCALE_DECLARATION = re.compile(r'SupportedLanguage\("([a-z]{2})",\s*"([^"]+)"\)')
-PLACEHOLDER = re.compile(
-    r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])"
-)
+CATALOG = ROOT / "app/src/main/assets/localization/localization.json"
+SUPPORTED = {"en", "pl", "uk"}
+KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])")
 
 
-def fail(message: str) -> None:
+def fail(message):
     print(f"LOCALIZATION ERROR: {message}", file=sys.stderr)
 
 
-def placeholders(text: str) -> Counter:
-    found = Counter()
-    implicit_index = 1
-    for explicit_index, conversion in PLACEHOLDER.findall(text):
-        index = explicit_index or str(implicit_index)
-        found[(index, conversion)] += 1
-        if not explicit_index:
-            implicit_index += 1
-    return found
+def signature(value):
+    implicit = 1
+    result = []
+    for index, conversion in PLACEHOLDER.findall(value):
+        result.append((index or str(implicit), conversion))
+        if not index:
+            implicit += 1
+    return sorted(result)
 
 
-def read_resources(path: Path):
-    root = ET.parse(path).getroot()
-    resources = {}
-    errors = []
-    for node in root:
-        if node.tag not in RESOURCE_TAGS or node.attrib.get("translatable") == "false":
-            continue
-        name = node.attrib.get("name")
-        if not name:
-            errors.append(f"{path}: <{node.tag}> is missing its name")
-            continue
-        if name in resources:
-            errors.append(f"{path}: duplicate resource name '{name}'")
-            continue
-
-        if node.tag == "string":
-            signatures = [placeholders("".join(node.itertext()))]
-            item_count = None
-        elif node.tag == "plurals":
-            signatures = [
-                placeholders("".join(item.itertext()))
-                for item in node.findall("item")
-            ]
-            item_count = None
-            if not signatures:
-                errors.append(f"{path}: plural '{name}' has no <item> forms")
+def walk(node, path, errors, stats):
+    if not isinstance(node, dict):
+        errors.append(f"{path or '<root>'}: expected object")
+        return
+    if node and set(node).issubset(SUPPORTED) and all(isinstance(v, str) for v in node.values()):
+        stats["leaves"] += 1
+        if "en" not in node or not node["en"].strip():
+            errors.append(f"{path}: missing/blank English default")
+        for locale in sorted(SUPPORTED - set(node)):
+            errors.append(f"{path}: missing {locale} translation (runtime fallback will use en)")
+        for locale, value in node.items():
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{path}: blank value for {locale}")
+        if "en" in node:
+            expected = signature(node["en"])
+            for locale, value in node.items():
+                if signature(value) != expected:
+                    errors.append(f"{path}: placeholder mismatch in {locale}")
+        return
+    for key, value in node.items():
+        if not KEY_PATTERN.match(key):
+            errors.append(f"{path}: invalid stable key '{key}'")
+        if isinstance(value, dict):
+            walk(value, f"{path}.{key}" if path else key, errors, stats)
         else:
-            items = node.findall("item")
-            signatures = [placeholders("".join(item.itertext())) for item in items]
-            item_count = len(items)
-
-        combined = Counter()
-        if node.tag == "plurals":
-            # Languages may have different plural categories; compare the maximum
-            # placeholder multiplicity across forms, not the number of forms.
-            for signature in signatures:
-                for placeholder, count in signature.items():
-                    combined[placeholder] = max(combined[placeholder], count)
-        else:
-            for signature in signatures:
-                combined.update(signature)
-        resources[name] = {
-            "type": node.tag,
-            "placeholders": combined,
-            "item_count": item_count,
-        }
-    return resources, errors
+            errors.append(f"{path}.{key}: expected namespace or locale-value object")
 
 
-def main() -> int:
-    if not APP_LOCALE.exists():
-        fail(f"cannot find locale registry: {APP_LOCALE}")
-        return 1
-
-    source = APP_LOCALE.read_text(encoding="utf-8")
-    declarations = LOCALE_DECLARATION.findall(source)
-    if not declarations:
-        fail("no SupportedLanguage declarations found in AppLocale.kt")
-        return 1
-
-    codes = [code for code, _ in declarations]
-    if len(codes) != len(set(codes)):
-        fail("duplicate language code in AppLocale.kt")
-        return 1
-    if "en" not in codes:
-        fail("English (en) must remain the source locale")
-        return 1
-
-    locale_resources = {}
+def main():
     errors = []
-    for code in codes:
-        folder = RES / ("values" if code == "en" else f"values-{code}")
-        path = folder / "strings.xml"
-        if not path.exists():
-            errors.append(f"missing resource file for '{code}': {path.relative_to(ROOT)}")
+    if not CATALOG.exists():
+        fail(f"missing catalog: {CATALOG.relative_to(ROOT)}")
+        return 1
+    try:
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"invalid JSON: {exc}")
+        return 1
+    if catalog.get("schemaVersion") != 1:
+        errors.append("schemaVersion must be 1")
+    if set(catalog.get("languages", [])) != SUPPORTED:
+        errors.append(f"languages must be exactly {sorted(SUPPORTED)}")
+    if not isinstance(catalog.get("ui"), dict):
+        errors.append("ui namespace is required")
+    stats = {"leaves": 0}
+    for namespace, content in catalog.items():
+        if namespace in {"schemaVersion", "languages"}:
             continue
-        try:
-            locale_resources[code], parse_errors = read_resources(path)
-            errors.extend(parse_errors)
-        except ET.ParseError as exc:
-            errors.append(f"{path.relative_to(ROOT)}: invalid XML: {exc}")
-
-    if "en" not in locale_resources:
-        errors.append("English source resources could not be loaded")
-    else:
-        source_resources = locale_resources["en"]
-        source_names = set(source_resources)
-        for code, resources in locale_resources.items():
-            if code == "en":
-                continue
-            names = set(resources)
-            for name in sorted(source_names - names):
-                errors.append(f"{code}: missing resource '{name}'")
-            for name in sorted(names - source_names):
-                errors.append(f"{code}: resource '{name}' does not exist in English source")
-            for name in sorted(source_names & names):
-                expected = source_resources[name]
-                actual = resources[name]
-                if actual["type"] != expected["type"]:
-                    errors.append(
-                        f"{code}: '{name}' has type {actual['type']}, "
-                        f"expected {expected['type']}"
-                    )
-                    continue
-                if actual["placeholders"] != expected["placeholders"]:
-                    errors.append(
-                        f"{code}: '{name}' has placeholder signature "
-                        f"{dict(actual['placeholders'])}, expected "
-                        f"{dict(expected['placeholders'])}"
-                    )
-                if expected["item_count"] is not None and actual["item_count"] != expected["item_count"]:
-                    errors.append(
-                        f"{code}: string-array '{name}' has {actual['item_count']} items, "
-                        f"expected {expected['item_count']}"
-                    )
-
+        walk(content, namespace, errors, stats)
+    if stats["leaves"] == 0:
+        errors.append("catalog contains no translation leaves")
     if errors:
         for error in errors:
             fail(error)
         return 1
-
-    total = len(locale_resources["en"])
-    print(
-        "Localization resources OK: "
-        + ", ".join(f"{code} ({len(locale_resources[code])} resources)" for code in codes)
-        + f"; {total} source resources checked per locale."
-    )
+    print(f"Localization JSON OK: {', '.join(sorted(SUPPORTED))}; {stats['leaves']} translation keys validated.")
     return 0
 
 
