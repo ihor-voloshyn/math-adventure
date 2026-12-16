@@ -56,6 +56,7 @@ object LocalizationManager {
         "ui.defeat_message" to "All 3 hearts are lost. The quest is not complete — you can try the clearing again.",
         "ui.cancel" to "Cancel",
         "ui.localization_diagnostics_title" to "Localization diagnostics",
+        "ui.copy" to "Copy",
         "ui.close" to "Close"
     )
 
@@ -82,6 +83,9 @@ object LocalizationManager {
         val leaf = findLeaf(key)
         val selected = leaf?.optString(requestedLocale)?.takeIf { it.isNotBlank() && it != "null" }
         val english = leaf?.optString("en")?.takeIf { it.isNotBlank() && it != "null" }
+        if (leaf != null && english == null) {
+            record("LOCALIZATION_MISSING_DEFAULT", key, requestedLocale, "en")
+        }
 
         val template = when {
             selected != null -> selected
