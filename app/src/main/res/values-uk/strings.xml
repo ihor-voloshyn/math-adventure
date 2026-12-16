@@ -30,4 +30,5 @@
     <string name="return_to_location">↩ Повернутися до локації</string>
     <string name="defeat_title">Бій програно</string>
     <string name="defeat_message">Усі 3 серця втрачені. Завдання не виконано — можна знову піти на галявину.</string>
+    <string name="cancel">Скасувати</string>
 </resources>
