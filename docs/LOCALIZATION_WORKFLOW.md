@@ -67,7 +67,7 @@ Whenever a non-English selected locale falls back to English, record a `LOCALIZA
 - stable localization key;
 - requested locale;
 - actual locale used (`en`);
-- diagnostic category and app/catalog version.
+- diagnostic category, app version and catalog schema version.
 
 Also distinguish:
 - `LOCALIZATION_MISSING_KEY` — requested key does not exist;
