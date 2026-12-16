@@ -90,8 +90,7 @@ object LocalizationManager {
                 english
             }
             leaf == null -> {
-                record("LOCALIZATION_MISSING_KEY", key, requestedLocale, "en")
-                record("LOCALIZATION_MISSING_DEFAULT", key, requestedLocale, "en")
+                if (!catalogLoadFailed) record("LOCALIZATION_MISSING_KEY", key, requestedLocale, "en")
                 emergencyEnglish[key] ?: "Text unavailable"
             }
             else -> {
@@ -100,9 +99,6 @@ object LocalizationManager {
             }
         }
 
-        if (catalogLoadFailed && key !in emergencyEnglish) {
-            record("LOCALIZATION_MISSING_DEFAULT", key, requestedLocale, "en")
-        }
         if (args.isEmpty()) return template
         return try {
             String.format(Locale.forLanguageTag(if (selected != null) requestedLocale else "en"), template, *args)
