@@ -44,7 +44,7 @@ The example illustrates the shape; production values must be reviewed translatio
 
 The bundled JSON must be available offline. It is the single source of localized strings after migration; Android `strings.xml` files must not remain a parallel source of application/game copy. Keep player settings and progress in their appropriate persistence stores; do not put translations in a database.
 
-> Implementation status: the current localization PR still uses Android string resources. The single-file JSON design is the approved target and must be implemented and validated before the old resource-based localization is removed.
+> Implementation status: the Android prototype now loads all current UI strings from the bundled single-file JSON catalog. The former Android string-resource localization is being removed; the catalog is validated in Repository QA.
 
 ## Language selection and fallback
 
@@ -72,7 +72,8 @@ Whenever a non-English selected locale falls back to English, record a `LOCALIZA
 Also distinguish:
 - `LOCALIZATION_MISSING_KEY` — requested key does not exist;
 - `LOCALIZATION_MISSING_DEFAULT` — key exists but its English value is absent or blank;
-- `LOCALIZATION_CATALOG_LOAD_ERROR` — JSON is missing, malformed or cannot be loaded.
+- `LOCALIZATION_CATALOG_LOAD_ERROR` — JSON is missing, malformed or cannot be loaded;
+- `LOCALIZATION_FORMAT_ERROR` — a runtime formatting argument does not match the stored template.
 
 Diagnostics must work offline and be stored locally. Deduplicate identical events within a session; aggregate counts rather than writing an event on every repeated render. Do not include personal data, answers, or learning/game progress in localization diagnostics. Provide a developer-accessible way to inspect/export the diagnostic summary. Any future remote reporting must be explicitly designed with privacy and consent requirements; it is not part of the offline-first baseline.
 
@@ -97,7 +98,7 @@ The CI validator must check JSON syntax, schema version, supported locale set, u
 
 ## Release checklist
 
-- [ ] One bundled `localization.json` contains all supported languages and all app/game text.
+- [x] One bundled `localization.json` contains all supported languages and all currently implemented UI text.
 - [ ] English is the canonical source and first-launch default when the device language is unsupported.
 - [ ] Missing selected-locale values fall back per key to English.
 - [ ] Missing English values or unknown keys show the built-in placeholder and create diagnostics.
