@@ -500,7 +500,6 @@ class MainActivity : Activity() {
     }
 
     private fun onPrimaryAction() {
-        updateLanguageButton()
         when (stage) {
             Stage.HOME -> {
                 stage = Stage.VILLAGE
@@ -544,6 +543,7 @@ class MainActivity : Activity() {
         heartsText.visibility = if (stage == Stage.COMBAT) View.VISIBLE else View.GONE
         action.visibility = View.VISIBLE
         backAction.visibility = if (stage == Stage.COMBAT || stage == Stage.HOME) View.GONE else View.VISIBLE
+        updateLanguageButton()
 
         when (stage) {
             Stage.HOME -> {
