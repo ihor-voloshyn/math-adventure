@@ -70,3 +70,8 @@ The current VectorDrawable files may remain temporarily as placeholders, but mus
 ## Explicit non-goals
 
 No gameplay or math logic redesign; no 3D conversion; no camera movement; no merge into `main` without explicit approval.
+
+## Combat HUD layout
+
+- Keep the hero heart counter inside the combat task panel, above the math prompt.
+- Do not float the heart counter in the top-right HUD area; it must not overlap the language selector or localized header content on compact screens.
