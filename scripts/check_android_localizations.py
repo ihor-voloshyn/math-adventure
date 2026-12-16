@@ -64,8 +64,15 @@ def read_resources(path: Path):
             item_count = len(items)
 
         combined = Counter()
-        for signature in signatures:
-            combined.update(signature)
+        if node.tag == "plurals":
+            # Languages may have different plural categories; compare the maximum
+            # placeholder multiplicity across forms, not the number of forms.
+            for signature in signatures:
+                for placeholder, count in signature.items():
+                    combined[placeholder] = max(combined[placeholder], count)
+        else:
+            for signature in signatures:
+                combined.update(signature)
         resources[name] = {
             "type": node.tag,
             "placeholders": combined,
