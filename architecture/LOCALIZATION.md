@@ -43,6 +43,7 @@ The localization resolver records these diagnostic categories:
 | `LOCALIZATION_MISSING_KEY` | Requested key is absent from the catalog |
 | `LOCALIZATION_MISSING_DEFAULT` | Key exists but its English value is absent or blank |
 | `LOCALIZATION_CATALOG_LOAD_ERROR` | Catalog cannot be loaded or parsed |
+| `LOCALIZATION_FORMAT_ERROR` | Runtime formatting arguments do not match a template |
 
 Each record includes the stable key when applicable, requested locale, actual locale used when applicable, and app/catalog version. Events are stored locally for offline operation, deduplicated within a session and aggregated to avoid repeated writes during rendering. They must not contain personal data, answers or player progress. A developer-accessible diagnostic summary/export is required. Remote telemetry is out of scope until separately approved with privacy and consent rules.
 
@@ -60,4 +61,4 @@ Localization is presentation-only. It must not affect math task IDs, generated o
 
 ## Migration status
 
-The current Android localization implementation in the localization feature branch uses Android string resources. Migration to the single-file JSON contract is a follow-up implementation task. Do not remove the existing resources until all current UI strings are migrated, runtime fallback and emergency UI are implemented, CI validation passes, and Android build/tests pass.
+The Android prototype now uses the bundled single-file JSON catalog for current UI text. Runtime per-key fallback, embedded emergency English strings, offline diagnostics and a debug-only diagnostics view are implemented in the localization feature branch. CI/build/test results must be checked before this work is considered complete.
