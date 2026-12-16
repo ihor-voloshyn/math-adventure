@@ -152,7 +152,14 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle(t("ui.localization_diagnostics_title"))
                         .setMessage(LocalizationManager.diagnosticsSummary())
-                        .setPositiveButton(t("ui.close"), null)
+                        .setPositiveButton(t("ui.copy")) { _, _ ->
+                            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText(
+                                "Math Adventure localization diagnostics",
+                                LocalizationManager.diagnosticsSummary()
+                            ))
+                        }
+                        .setNegativeButton(t("ui.close"), null)
                         .show()
                     true
                 } else false
