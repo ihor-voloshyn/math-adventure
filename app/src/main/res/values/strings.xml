@@ -30,4 +30,5 @@
     <string name="return_to_location">↩ Return to location</string>
     <string name="defeat_title">Battle lost</string>
     <string name="defeat_message">All 3 hearts are lost. The quest is not complete — you can try the clearing again.</string>
+    <string name="cancel">Cancel</string>
 </resources>
