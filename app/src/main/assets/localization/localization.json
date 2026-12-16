@@ -190,6 +190,26 @@
       "en": "Copy",
       "pl": "Kopiuj",
       "uk": "Копіювати"
+    },
+    "reset_progress_button": {
+      "en": "↻ Reset",
+      "pl": "↻ Reset",
+      "uk": "↻ Скинути"
+    },
+    "reset_progress_title": {
+      "en": "Reset all progress?",
+      "pl": "Zresetować cały postęp?",
+      "uk": "Скинути весь прогрес?"
+    },
+    "reset_progress_message": {
+      "en": "This will erase completed locations, quests, learning mastery, statistics, XP, coins and inventory. Your selected language will stay unchanged. This cannot be undone.",
+      "pl": "To usunie ukończone lokacje i zadania, postępy w nauce, statystyki, PD, monety i ekwipunek. Wybrany język pozostanie bez zmian. Tej operacji nie można cofnąć.",
+      "uk": "Буде видалено пройдені локації та завдання, навчальний прогрес, статистику, досвід, монети й інвентар. Обрана мова залишиться незмінною. Цю дію не можна скасувати."
+    },
+    "reset_progress_confirm": {
+      "en": "Reset",
+      "pl": "Zresetuj",
+      "uk": "Скинути"
     }
   },
   "locations": {},
