@@ -218,7 +218,9 @@ class MainActivity : Activity() {
         // overlaps the language selector on compact screens and in translations.
         taskPanel.addView(heartsText, LinearLayout.LayoutParams(-1, -2))
         taskPanel.addView(taskText, LinearLayout.LayoutParams(-1, -2))
-        taskPanel.addView(answers, LinearLayout.LayoutParams(-1, 122))
+        // Let the answer grid measure its own two rows; a fixed height can
+        // clip buttons when font scale or localized task text changes.
+        taskPanel.addView(answers, LinearLayout.LayoutParams(-1, -2))
         val taskParams = FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
             setMargins(18, 0, 18, 132)
         }
@@ -393,7 +395,9 @@ class MainActivity : Activity() {
                     text = value.toString()
                     isEnabled = value.toString() !in disabledValues
                     alpha = if (isEnabled) 1f else 0.38f
-                    setTextSize(20f)
+                    setTextSize(19f)
+                    minWidth = 0
+                    maxLines = 1
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                     background = panelBackground(0xF03B4B63.toInt(), 18f)
                     setOnClickListener {
@@ -405,12 +409,15 @@ class MainActivity : Activity() {
                             submitAnswer(value.toString())
                         }.start()
                     }
-                }, LinearLayout.LayoutParams(0, 56, 1f).apply {
+                }, LinearLayout.LayoutParams(0, 54, 1f).apply {
                     marginStart = 4
                     marginEnd = 4
                 })
             }
-            answers.addView(row, LinearLayout.LayoutParams(-1, 58))
+            answers.addView(row, LinearLayout.LayoutParams(-1, 58).apply {
+                topMargin = 2
+                bottomMargin = 2
+            })
         }
     }
 
