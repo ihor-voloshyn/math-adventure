@@ -3,6 +3,7 @@ package com.ihorvoloshyn.mathadventure
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import java.util.Locale
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -84,12 +85,15 @@ class MainActivity : Activity() {
     private lateinit var heartsText: TextView
     private lateinit var languageAction: Button
 
+    private fun t(key: String, vararg args: Any?): String = LocalizationManager.text(key, *args)
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocalizationManager.initialize(applicationContext)
         progressStore = PrototypeProgressStore(this)
         gameProgressionStore = AndroidGameProgressionInventoryStore(this, PrototypeItemCatalog.definitions)
         gameProgression = CoreGameProgressionFlow(
@@ -143,6 +147,16 @@ class MainActivity : Activity() {
         languageAction = gameButton().apply {
             setTextSize(12f)
             setOnClickListener { showLanguagePicker() }
+            setOnLongClickListener {
+                if (BuildConfig.DEBUG) {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(t("ui.localization_diagnostics_title"))
+                        .setMessage(LocalizationManager.diagnosticsSummary())
+                        .setPositiveButton(t("ui.close"), null)
+                        .show()
+                    true
+                } else false
+            }
         }
         hudHeader.addView(languageAction, LinearLayout.LayoutParams(-2, 42))
         hud.addView(hudHeader)
@@ -203,19 +217,19 @@ class MainActivity : Activity() {
         val labels = languages.map { it.displayName }.toTypedArray()
         val selected = languages.indexOfFirst { it.code == AppLocale.currentCode(this) }
         AlertDialog.Builder(this)
-            .setTitle(R.string.language_picker_title)
+            .setTitle(t("ui.language_picker_title"))
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 AppLocale.setLanguage(this, languages[which].code)
                 dialog.dismiss()
                 recreate()
             }
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(t("ui.cancel"), null)
             .show()
     }
 
     private fun updateLanguageButton() {
         val current = AppLocale.available(this).firstOrNull { it.code == AppLocale.currentCode(this) }
-        languageAction.text = getString(R.string.language_button, current?.displayName ?: "English")
+        languageAction.text = t("ui.language_button", current?.displayName ?: "English")
     }
 
     private fun ensureQuestStarted(questId: String) {
@@ -347,8 +361,8 @@ class MainActivity : Activity() {
 
     private fun showIncorrectFeedback() {
         val state = combatState ?: return
-        title.text = getString(R.string.feedback_try_again)
-        message.text = getString(R.string.feedback_incorrect, state.heroHearts)
+        title.text = t("ui.feedback_try_again")
+        message.text = t("ui.feedback_incorrect", state.heroHearts)
         heartsText.animate()
             .scaleX(1.18f)
             .scaleY(1.18f)
@@ -377,8 +391,8 @@ class MainActivity : Activity() {
             repeat(state.heroHearts) { append("♥ ") }
             repeat(state.maxHeroHearts - state.heroHearts) { append("♡ ") }
         }.trim()
-        heartsText.text = getString(R.string.hearts, hearts)
-        title.text = getString(R.string.clearing_title)
+        heartsText.text = t("ui.hearts", hearts)
+        title.text = t("ui.clearing_title")
     }
 
     private fun textView(size: Float) = TextView(this).apply {
@@ -450,27 +464,27 @@ class MainActivity : Activity() {
                 recordQuestObjective("story_first_battle", "win_first_battle")
                 val attempts = combatState!!.attemptsUsed + 1
                 val masteryLabel = when (attempts) {
-                    1 -> getString(R.string.mastery_maximum)
-                    2 -> getString(R.string.mastery_medium)
-                    else -> getString(R.string.mastery_minimum)
+                    1 -> t("ui.mastery_maximum")
+                    2 -> t("ui.mastery_medium")
+                    else -> t("ui.mastery_minimum")
                 }
                 answers.visibility = View.GONE
                 taskPanel.visibility = View.VISIBLE
                 taskPanel.alpha = 0f
                 taskPanel.scaleX = 0.88f
                 taskPanel.scaleY = 0.88f
-                heartsText.text = getString(R.string.hearts, buildString {
+                heartsText.text = t("ui.hearts", buildString {
                     repeat(combatState!!.heroHearts) { append("♥ ") }
                     repeat(combatState!!.maxHeroHearts - combatState!!.heroHearts) { append("♡ ") }
                 }.trim())
                 taskText.text = when (attempts) {
-                    1 -> getString(R.string.task_solved_maximum)
-                    2 -> getString(R.string.task_solved_medium)
-                    else -> getString(R.string.task_solved_minimum)
+                    1 -> t("ui.task_solved_maximum")
+                    2 -> t("ui.task_solved_medium")
+                    else -> t("ui.task_solved_minimum")
                 }
-                title.text = getString(R.string.victory_title)
-                message.text = getString(R.string.victory_message, attempts, masteryLabel)
-                action.text = getString(R.string.return_to_location)
+                title.text = t("ui.victory_title")
+                message.text = t("ui.victory_message", attempts, masteryLabel)
+                action.text = t("ui.return_to_location")
                 backAction.visibility = View.GONE
                 taskPanel.animate()
                     .alpha(1f)
@@ -491,8 +505,8 @@ class MainActivity : Activity() {
                 taskPanel.alpha = 1f
                 taskPanel.scaleX = 1f
                 taskPanel.scaleY = 1f
-                title.text = getString(R.string.defeat_title)
-                message.text = getString(R.string.defeat_message)
+                title.text = t("ui.defeat_title")
+                message.text = t("ui.defeat_message")
                 renderStage()
             }
             CombatResolution.INCORRECT -> Unit
@@ -548,37 +562,37 @@ class MainActivity : Activity() {
         when (stage) {
             Stage.HOME -> {
                 action.visibility = View.VISIBLE
-                title.text = getString(R.string.location_home)
-                message.text = getString(R.string.home_description)
-                action.text = getString(R.string.go_village)
+                title.text = t("ui.location_home")
+                message.text = t("ui.home_description")
+                action.text = t("ui.go_village")
                 answers.visibility = View.GONE
             }
             Stage.VILLAGE -> {
                 action.visibility = View.VISIBLE
-                title.text = getString(R.string.location_village)
-                message.text = getString(R.string.village_description)
-                action.text = getString(R.string.go_forest)
-                backAction.text = getString(R.string.back_home)
+                title.text = t("ui.location_village")
+                message.text = t("ui.village_description")
+                action.text = t("ui.go_forest")
+                backAction.text = t("ui.back_home")
                 answers.visibility = View.GONE
             }
             Stage.FOREST -> {
-                title.text = getString(R.string.location_forest)
+                title.text = t("ui.location_forest")
                 val defeated = questEngine.availability(playerId, "story_first_battle") == QuestState.COMPLETED
                 if (defeated) {
-                    message.text = getString(R.string.forest_cleared)
+                    message.text = t("ui.forest_cleared")
                     action.visibility = View.GONE
                 } else {
                     action.visibility = View.VISIBLE
-                    message.text = getString(R.string.forest_description)
-                    action.text = getString(R.string.go_clearing)
+                    message.text = t("ui.forest_description")
+                    action.text = t("ui.go_clearing")
                 }
-                backAction.text = getString(R.string.back_village)
+                backAction.text = t("ui.back_village")
                 answers.visibility = View.GONE
             }
             Stage.COMBAT -> {
                 val state = combatState ?: return
                 updateCombatHud(state)
-                message.text = getString(R.string.forest_description)
+                message.text = t("ui.forest_description")
                 action.text = ""
                 backAction.visibility = View.GONE
                 answers.visibility = View.VISIBLE
