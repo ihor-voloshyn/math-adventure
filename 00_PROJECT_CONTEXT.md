@@ -1,39 +1,29 @@
 # Math Adventure — Project Context
 
-## Purpose
-Math Adventure is an Android-first, later iOS, 3D math-learning game for grades 1–4.
+## Current product
+Android-first, offline-first 2.5D math-learning RPG for grades 1–4. The current focus is stabilizing the Android MVP, localization, and the 2.5D presentation. Math generation and validation remain independent of UI and artwork.
 
-## Product principles
-- Multilingual.
-- No geometry initially.
-- Free, no ads; monetization scaffold only.
-- Offline-first except synchronization and updates.
-- Account system.
-- Local save now; future server-of-truth synchronization to prevent reward tampering.
-- Rewards are based on results, not time.
-- Level unlock costs, failed-attempt refund rules, repeat-level outcome rules.
-- Adaptive difficulty.
+## Approved localization decisions
+- Initial supported languages: English (`en`), Polski (`pl`), Українська (`uk`).
+- English is canonical/source/default; language names are native text labels, no flags.
+- One bundled `localization.json` contains all locales and content namespaces.
+- Resolve each key as selected locale → English → built-in technical placeholder.
+- Localization is presentation-only and cannot change math IDs, generation, evaluation, Mastery, adaptive decisions, quest state, or saved progress.
+- Russian is not in the initial release; architecture remains extensible.
 
-## World and gameplay
-- Rotatable camera.
-- Magic + knights are required themes; detective is optional.
-- No player-gender choice; customizable outfits/armor.
-- Cat and dog pets can accompany mage/knight, grow with progression, and evolve from a small house/bed toward a castle.
-- Central plaza, shop, library and quest hub.
-- Dragon.
-- Dragon defeat is represented through health hearts/progress.
-- No minigames.
-
-## Approved product documentation
-`docs/01_PRODUCT_REQUIREMENTS.md` v1.0 is the approved product-requirements baseline.
-
-## Mathematical architecture boundary
-Adaptive Engine → Task Generator → Math Engine
-
-- Adaptive Engine chooses Skill / Mode / Difficulty / Context.
+## Math architecture boundary
+Adaptive Engine → Task Generator → Math Engine.
+- Adaptive Engine chooses skill, mode, difficulty and context.
 - Task Generator creates a concrete task instance using generation constraints.
 - Math Engine is the sole source of mathematical truth: it validates generated tasks and evaluates the child's answer.
 - Task Generator does not determine the correct answer and does not mutate Mastery.
 
+## World and gameplay
+- 2.5D fixed-camera presentation with illustrated backgrounds and independent character sprites.
+- Core scenes: House, Village, Forest, Clearing / battle arena.
+- Core characters: young knight hero, fox companion, forest guardian.
+- Artwork is language-independent; localized labels are separate UI overlays.
+- Production art target is defined in `docs/ART_DIRECTION_PRODUCTION.md`; current vector artwork is a temporary technical placeholder.
+
 ## Recovery principle
-This repository is also the continuity layer for ChatGPT work. Important decisions and conversation checkpoints should be committed here so a new chat can reconstruct the project state without relying on the old conversation's context window.
+This repository is the continuity layer for project decisions and implementation checkpoints.

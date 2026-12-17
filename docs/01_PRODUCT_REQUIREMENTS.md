@@ -2156,3 +2156,56 @@ MVP считается завершённым только если ребёно
 ## Reconciliation override
 
 Canonical responsibility boundaries and reconciliation decisions are defined in `docs/reconciliation/RECONCILIATION_REPORT_01-09.md` and `DECISION_REGISTER.md`.
+
+
+---
+
+# 46. Language and localization requirements
+
+## PR-037 — Initial language set
+
+**Priority:** MUST
+
+The initial release exposes exactly three selectable languages: English (`en`), Polski (`pl`), and Українська (`uk`). English is the canonical source language. The selector uses neutral native-language text labels, never flags. The initial list is alphabetically ordered by native language name.
+
+## PR-038 — Extensible language catalog
+
+**Priority:** MUST
+
+The localization system must allow additional languages without changing mathematical domain logic, skill IDs, task generation, answer evaluation, or persisted learning progress. Additional languages are outside the initial release scope.
+
+## PR-039 — Language selector sorting
+
+**Priority:** MUST
+
+The selector is sorted alphabetically by native display name using locale-aware collation and deterministic tie-breaking.
+
+## PR-040 — English source content
+
+**Priority:** MUST
+
+New original UI copy, curriculum descriptions, task wording, hints, feedback, and authored learning content are created in English first. Translations preserve mathematical meaning, age appropriateness, and pedagogical intent.
+
+## PR-041 — Localization independent from math logic
+
+**Priority:** MUST
+
+Mathematical identifiers, expressions, generated values, validation, answer evaluation, mastery evidence, and adaptive decisions must not depend on translated strings. Use stable IDs and structured mathematical data; localized text is presentation only.
+
+## PR-042 — Language selection persistence and fallback
+
+**Priority:** MUST
+
+The selected language persists across restarts and does not reset profile, math progress, or game progress. Resolve each key using selected locale, then English, then a built-in technical placeholder. Missing translations must never expose an internal key, null, or blank string.
+
+## AC-015 — Language selection and fallback
+
+**Given:** the initial release contains English, Polish, and Ukrainian.
+
+**When:** the player opens the language selector.
+
+**Then:** the selector shows exactly English, Polski, Українська without flags; changing language updates presentation only; the choice persists after restart; missing translations fall back per key to English; and adding a locale does not require changes to Math Engine or skill identifiers.
+
+## BR-041 — Language and localization
+
+English is the source language; initial supported locales are English, Polish, and Ukrainian; localization is presentation-only and must not alter mathematical logic or progress.

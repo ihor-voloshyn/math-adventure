@@ -197,3 +197,16 @@ MVP не должен перегружаться второстепенными 
 5. Математический прогресс должен быть устойчивым и проверяемым.
 6. Игровые награды не должны искажать педагогический выбор.
 7. Архитектура должна позволять расширять программу и игровые системы без нарушения доменных границ.
+
+
+---
+
+## 16. Language and localization strategy
+
+The initial release supports exactly three user-selectable languages:
+
+1. English (`en`) — primary product language, source language for all original UI and learning content.
+2. Polski (`pl`).
+3. Українська (`uk`).
+
+The selector uses native text labels, not flags, and is alphabetically sorted. Additional languages are outside initial release scope but must be addable without changes to mathematical rules, skill identifiers, task evaluation, or saved learning progress. New original product copy, curriculum descriptions, task wording, hints, and feedback are authored in English first; translations preserve mathematical meaning and pedagogical intent.
